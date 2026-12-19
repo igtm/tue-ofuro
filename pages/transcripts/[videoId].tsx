@@ -12,12 +12,12 @@ import {
 import { TranscriptEpisode } from "../../types";
 
 const speakerColors = [
-  "bg-sky-100 text-sky-900 border-sky-600",
-  "bg-rose-100 text-rose-900 border-rose-600",
-  "bg-emerald-100 text-emerald-900 border-emerald-600",
-  "bg-violet-100 text-violet-900 border-violet-600",
-  "bg-amber-100 text-amber-900 border-amber-600",
-  "bg-cyan-100 text-cyan-900 border-cyan-600",
+  "border-l-sky-500",
+  "border-l-rose-500",
+  "border-l-emerald-500",
+  "border-l-violet-500",
+  "border-l-amber-500",
+  "border-l-cyan-500",
 ];
 
 type Props = {
@@ -208,11 +208,6 @@ const Page: NextPage<Props> = ({ transcript }) => {
           className="flex-1 overflow-y-auto py-2 lg:w-1/2 xl:w-2/5 lg:border-l lg:border-base-300 lg:pl-6"
         >
           <div className="grid gap-3">
-            {transcript.cues.some((cue) => cue.speaker) && (
-              <p className="text-sm text-base-content/70">
-                声から話者を自動で区別しています。区間が変わると同じ番号や色でも別の人の場合があります。
-              </p>
-            )}
             {transcript.cues.map((cue) => {
               const isActive = cue.index === activeCueIndex;
               const isMatched =
@@ -233,23 +228,13 @@ const Page: NextPage<Props> = ({ transcript }) => {
                       : isMatched
                       ? "border-orange-200 bg-base-100 shadow-md"
                       : "border-base-300 bg-base-100 hover:border-base-content/30 hover:shadow-md"
-                  }`}
+                  } ${cue.speaker ? `border-l-4 ${speakerColors[(cue.speaker - 1) % speakerColors.length]}` : ""}`}
                 >
                   <div className="flex items-start gap-4">
                     <div className="text-sm font-mono text-base-content/60 min-w-[4.5rem] pt-1">
                       {formatSecondsAsTimestamp(cue.startSec)}
                     </div>
                     <div className="flex-1 text-base leading-8">
-                      {cue.speaker && (
-                        <div className="mb-1 flex flex-wrap items-center gap-2 text-xs">
-                          <span className={`rounded border-l-4 px-2 py-1 font-bold ${speakerColors[(cue.speaker - 1) % speakerColors.length]}`}>
-                            話者 {cue.speaker}
-                          </span>
-                          <span className="text-base-content/70">
-                            {formatSecondsAsTimestamp(cue.speakerSection ?? 0)}〜の区間
-                          </span>
-                        </div>
-                      )}
                       {highlightText(cue.text, searchQuery)}
                     </div>
                   </div>

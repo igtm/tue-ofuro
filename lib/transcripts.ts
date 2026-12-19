@@ -285,7 +285,7 @@ function parseSrtContent(content: string): TranscriptCue[] {
   });
 }
 
-function parseVttContent(content: string, section: number): TranscriptCue[] {
+function parseVttContent(content: string): TranscriptCue[] {
   const normalizedContent = content.replace(/^WEBVTT[\t ]*\r?\n/u, "");
   const blocks = normalizedContent
     .trim()
@@ -309,7 +309,7 @@ function parseVttContent(content: string, section: number): TranscriptCue[] {
 
     const speaker = labels?.[index - 1];
     const cue: TranscriptCue = {
-      ...(speaker && Number.isSafeInteger(speaker) ? { speaker, speakerSection: section } : {}),
+      ...(speaker && Number.isSafeInteger(speaker) ? { speaker } : {}),
       index,
       startSec,
       endSec,
@@ -476,7 +476,7 @@ function parseTextSource(filePath: string): ParsedTranscriptSource | null {
   if (ext === ".srt") {
     cues = parseSrtContent(content);
   } else if (ext === ".vtt") {
-    cues = parseVttContent(content, inferredTimeRange?.startSec ?? 0);
+    cues = parseVttContent(content);
   } else if (ext === ".txt") {
     cues = parsePlainTextContent(content);
   } else {
