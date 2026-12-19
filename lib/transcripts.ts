@@ -285,7 +285,7 @@ function parseSrtContent(content: string): TranscriptCue[] {
   });
 }
 
-function parseVttContent(content: string): TranscriptCue[] {
+function parseVttContent(content: string, section: number): TranscriptCue[] {
   const normalizedContent = content.replace(/^WEBVTT[\t ]*\r?\n/u, "");
   const blocks = normalizedContent
     .trim()
@@ -293,6 +293,8 @@ function parseVttContent(content: string): TranscriptCue[] {
     .map((block) => block.trim())
     .filter(Boolean);
 
+  const labels = blocks.find((block) => /^NOTE speakers [0-9,]+$/.test(block))
+    ?.slice("NOTE speakers ".length).split(",").map(Number);
   let index = 1;
   return blocks.flatMap((block) => {
     const lines = block.split(/\r?\n/u).filter(Boolean);
@@ -305,7 +307,9 @@ function parseVttContent(content: string): TranscriptCue[] {
     const textLines = lines.slice(timelineIndex + 1);
     const { startSec, endSec } = parseTimestampRange(timelineLine);
 
+    const speaker = labels?.[index - 1];
     const cue: TranscriptCue = {
+      ...(speaker && Number.isSafeInteger(speaker) ? { speaker, speakerSection: section } : {}),
       index,
       startSec,
       endSec,
@@ -472,7 +476,7 @@ function parseTextSource(filePath: string): ParsedTranscriptSource | null {
   if (ext === ".srt") {
     cues = parseSrtContent(content);
   } else if (ext === ".vtt") {
-    cues = parseVttContent(content);
+    cues = parseVttContent(content, inferredTimeRange?.startSec ?? 0);
   } else if (ext === ".txt") {
     cues = parsePlainTextContent(content);
   } else {
