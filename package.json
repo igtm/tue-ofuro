@@ -3,11 +3,11 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "git submodule update --init --recursive && next build",
+    "dev": "sh scripts/prepare-game.sh next dev",
+    "build": "git submodule update --init --recursive && sh scripts/prepare-game.sh next build",
     "start": "next start",
     "lint": "next lint",
-    "tsc": "tsc",
+    "tsc": "sh scripts/prepare-game.sh tsc",
     "prettier": "prettier **/*.{ts,tsx,js} --write",
     "fix": "npm run tsc && npm run lint"
   },

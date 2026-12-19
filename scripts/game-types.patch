@@ -1,0 +1,21 @@
+diff --git a/src/types.ts b/src/types.ts
+index 7b7a308..0f24a12 100644
+--- a/src/types.ts
++++ b/src/types.ts
+@@ -44,2 +44,3 @@ export interface Gem {
+ export interface EquipmentMaster {
++  description?: string;
+   masterId: string;
+diff --git a/src/utils/audio.ts b/src/utils/audio.ts
+index 5a8567d..7f4b64a 100644
+--- a/src/utils/audio.ts
++++ b/src/utils/audio.ts
+@@ -114,5 +114,6 @@ export const playSound = (type: SoundType) => {
+
++      const context = audioContext;
+       notes.forEach((freq, index) => {
+-        const osc = audioContext.createOscillator();
+-        const oscGain = audioContext.createGain();
++        const osc = context.createOscillator();
++        const oscGain = context.createGain();
+         osc.connect(oscGain);
