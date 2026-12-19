@@ -22,24 +22,22 @@ function speakerNote(vtt: string, results: Result[]) {
     .flatMap((block) => {
       if (!block.includes("-->")) return [];
       const range = block.match(/^([\d:.]+)\s+-->\s+([\d:.]+)/m);
-      if (!range) return [0];
+      if (!range) return ["0"];
       const start = seconds(range[1]);
       const end = seconds(range[2]);
       const matched = words.filter(
         (word) => word.start < end && word.end > start
       );
-      const id = matched[0]?.speaker;
-      if (
-        !Number.isSafeInteger(id) ||
-        id < 0 ||
-        matched.some((word) => word.speaker !== id)
-      ) {
-        return [0];
+      const ids = new Set(matched.map((word) => word.speaker));
+      const colors: number[] = [];
+      for (const id of Array.from(ids)) {
+        if (!Number.isSafeInteger(id) || id < 0) continue;
+        if (!speakers.has(id)) speakers.set(id, speakers.size + 1);
+        colors.push(speakers.get(id)!);
       }
-      if (!speakers.has(id)) speakers.set(id, speakers.size + 1);
-      return [speakers.get(id)!];
+      return [colors.join("+") || "0"];
     });
-  return labels.some(Boolean)
+  return labels.some((label) => label !== "0")
     ? "\n\nNOTE speakers " + labels.join(",") + "\n"
     : "";
 }

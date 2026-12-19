@@ -293,8 +293,8 @@ function parseVttContent(content: string): TranscriptCue[] {
     .map((block) => block.trim())
     .filter(Boolean);
 
-  const labels = blocks.find((block) => /^NOTE speakers [0-9,]+$/.test(block))
-    ?.slice("NOTE speakers ".length).split(",").map(Number);
+  const labels = blocks.find((block) => /^NOTE speakers [0-9,+]+$/.test(block))
+    ?.slice("NOTE speakers ".length).split(",");
   let index = 1;
   return blocks.flatMap((block) => {
     const lines = block.split(/\r?\n/u).filter(Boolean);
@@ -307,9 +307,12 @@ function parseVttContent(content: string): TranscriptCue[] {
     const textLines = lines.slice(timelineIndex + 1);
     const { startSec, endSec } = parseTimestampRange(timelineLine);
 
-    const speaker = labels?.[index - 1];
+    const speakers = labels?.[index - 1]
+      ?.split("+")
+      .map(Number)
+      .filter((id) => Number.isSafeInteger(id) && id > 0);
     const cue: TranscriptCue = {
-      ...(speaker && Number.isSafeInteger(speaker) ? { speaker } : {}),
+      ...(speakers?.length ? { speakers } : {}),
       index,
       startSec,
       endSec,

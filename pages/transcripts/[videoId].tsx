@@ -12,12 +12,12 @@ import {
 import { TranscriptEpisode } from "../../types";
 
 const speakerColors = [
-  "border-l-sky-500",
-  "border-l-rose-500",
-  "border-l-emerald-500",
-  "border-l-violet-500",
-  "border-l-amber-500",
-  "border-l-cyan-500",
+  "bg-sky-500",
+  "bg-rose-500",
+  "bg-emerald-500",
+  "bg-violet-500",
+  "bg-amber-500",
+  "bg-cyan-500",
 ];
 
 type Props = {
@@ -228,8 +228,21 @@ const Page: NextPage<Props> = ({ transcript }) => {
                       : isMatched
                       ? "border-orange-200 bg-base-100 shadow-md"
                       : "border-base-300 bg-base-100 hover:border-base-content/30 hover:shadow-md"
-                  } ${cue.speaker ? `border-l-4 ${speakerColors[(cue.speaker - 1) % speakerColors.length]}` : ""}`}
+                  } ${cue.speakers?.length ? "relative" : ""}`}
                 >
+                  {cue.speakers?.length && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute left-0 top-3 bottom-3 flex w-1 flex-col overflow-hidden rounded-full"
+                    >
+                      {cue.speakers.map((id) => (
+                        <span
+                          key={id}
+                          className={`flex-1 ${speakerColors[(id - 1) % speakerColors.length]}`}
+                        />
+                      ))}
+                    </span>
+                  )}
                   <div className="flex items-start gap-4">
                     <div className="text-sm font-mono text-base-content/60 min-w-[4.5rem] pt-1">
                       {formatSecondsAsTimestamp(cue.startSec)}

@@ -81,7 +81,7 @@ export type Post = {
 };
 
 export type TranscriptCue = {
-  speaker?: number;
+  speakers?: number[];
   index: number;
   startSec: number;
   endSec: number;
